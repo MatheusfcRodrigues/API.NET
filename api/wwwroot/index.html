@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chamados | HelpDesk TI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px Inter,system-ui,sans-serif;color:#1a2233;background:#f3f5f8;display:flex;min-height:100vh}
+aside{width:232px;flex:none;background:#17223b;color:#c7cfdd;padding:22px 14px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 26px;color:#fff;font-size:16px;font-weight:700}
+.logo i{width:26px;height:26px;border-radius:7px;background:#14b8a6}
+nav a{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;margin-bottom:2px;border-radius:8px;color:inherit;text-decoration:none}
+nav a.ativo{background:#25345a;color:#fff;font-weight:600}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.usuario{margin-top:auto;border-top:1px solid #2a3756;padding:12px 8px 6px;display:flex;gap:10px;align-items:center;color:#fff;font-size:13px}
+.usuario b{width:34px;height:34px;border-radius:50%;background:#3b4a75;display:grid;place-items:center;font-size:12px}
+.usuario small{display:block;color:#8b96ad;font-size:12px}
+main{flex:1;min-width:0;padding:30px 36px}
+header{display:flex;justify-content:space-between;align-items:flex-start;height:73px}
+h1{font-size:24px;line-height:30px}
+.sub,footer{color:#667085}
+.sub{margin-top:4px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.novo{height:39px;padding:0 19px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card,.tabela{background:#fff;border:1px solid #e3e6ec;border-radius:10px}
+.card{height:94px;padding:16px 18px;color:#5b6473;font-size:13px}
+.card span::before,.pill::before,.pri::before{content:"";display:inline-block;border-radius:50%;background:var(--c)}
+.card span::before{width:8px;height:8px;margin-right:8px}
+.card strong{display:block;margin-top:8px;font-size:30px;color:#1a2233}
+.filtros{display:flex;gap:12px;align-items:center;margin:20px 0 16px}
+.busca{position:relative;width:340px}
+.busca svg{position:absolute;left:12px;top:11px;color:#667085;width:16px;height:16px}
+input,select{height:40px;border:1px solid #d8dce4;border-radius:8px;background:#fff;padding:0 12px}
+input{width:100%;padding-left:36px}
+select{width:190px}
+.limpar{margin-left:auto;border:0;background:none;color:#0f766e;font-weight:600}
+.tabela{overflow-x:auto}
+table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed;text-align:left}
+th{height:39px;background:#f8f9fb;font-size:12px;color:#5b6473;font-weight:600}
+th,td{padding:0 18px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #eceef2}
+td{height:52px}
+tr:last-child td{border-bottom:0}
+.cinza{color:#667085}
+td.titulo{font-weight:500}
+.pri::before{width:9px;height:9px;margin-right:8px}
+.Critica{color:#b91c1c;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:7px;height:23px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;background:var(--f);color:var(--t)}
+.pill::before{width:6px;height:6px;--c:var(--t)}
+.Aberto{--f:#e8f0fe;--t:#1d4ed8}.EmAndamento{--f:#fef3dc;--t:#92610a}.Resolvido{--f:#e3f6ea;--t:#15803d}.Fechado{--f:#eceef2;--t:#4b5563}
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+#paginas{display:flex;gap:6px}
+#paginas button{width:34px;height:34px;border:1px solid #d8dce4;border-radius:8px;background:#fff;color:#1a2233}
+#paginas button.ativo{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:600}
+#paginas button:disabled{cursor:default;opacity:.6}
+@media(max-width:900px){body{display:block}aside{width:auto}.usuario{display:none}nav{display:flex;overflow-x:auto;margin-top:12px}.logo{padding-bottom:0}main{padding:20px 16px}.cards{grid-template-columns:repeat(2,1fr)}.filtros{flex-wrap:wrap}.busca,select{width:100%}header{height:auto;margin-bottom:20px;gap:12px}}
+dialog{margin:auto;width:min(480px,calc(100% - 32px));border:0;border-radius:12px;padding:24px}
+dialog::backdrop{background:rgba(23,34,59,.5)}
+dialog h2{font-size:18px;margin-bottom:16px}
+dialog label{display:block;margin-bottom:12px;font-weight:500}
+dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:4px;padding:0 12px;font-weight:400}
+dialog textarea{font:inherit;border:1px solid #d8dce4;border-radius:8px;padding:10px 12px;resize:vertical}
+#erro{color:#b91c1c}
+.acoes{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}
+#cancelar{padding:0 16px;border:1px solid #d8dce4;border-radius:8px;background:#fff}
+.paineis{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.painel{background:#fff;border:1px solid #e3e6ec;border-radius:10px;padding:20px}
+form.painel{max-width:420px}
+.painel h2{font-size:15px;margin-bottom:12px}
+.painel label{display:block;margin-bottom:12px;font-weight:500}
+.painel input,.painel select{display:block;width:100%;margin-top:4px;padding:0 12px}
+.barra{display:grid;grid-template-columns:110px 1fr 28px;gap:12px;align-items:center;height:32px}
+.barra i{height:8px;border-radius:4px;background:#eceef2;overflow:hidden}
+.barra b{display:block;height:100%}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i></i>HelpDesk TI</div>
+  <nav id="menu"></nav>
+  <div class="usuario"><b id="iniciais"></b><div><span id="nome"></span><small id="cargo"></small></div></div>
+</aside>
+<main>
+<div id="tela-chamados">
+  <header>
+    <div><h1>Chamados</h1><p class="sub">Acompanhe e gerencie as solicitações da equipe de TI.</p></div>
+    <button class="novo" id="abrir">+ Novo chamado</button>
+  </header>
+  <section class="cards" id="cards"></section>
+  <div class="filtros">
+    <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="busca" placeholder="Buscar por título ou solicitante" aria-label="Buscar"></label>
+    <select id="status" aria-label="Status"><option value="">Todos os status</option><option value="Aberto">Aberto</option><option value="EmAndamento">Em andamento</option><option value="Resolvido">Resolvido</option><option value="Fechado">Fechado</option></select>
+    <select id="prioridade" aria-label="Prioridade"><option value="">Todas as prioridades</option><option value="Baixa">Baixa</option><option value="Media">Média</option><option value="Alta">Alta</option><option value="Critica">Crítica</option></select>
+    <button class="limpar" id="limpar">Limpar filtros</button>
+  </div>
+  <div class="tabela"><table>
+    <colgroup><col style="width:84px"><col><col style="width:187px"><col style="width:127px"><col style="width:205px"><col style="width:145px"></colgroup>
+    <thead><tr><th>Nº</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Criado em</th></tr></thead>
+    <tbody id="linhas"></tbody>
+  </table></div>
+  <footer><span id="contagem"></span><div id="paginas"></div></footer>
+</div>
+<div id="tela-outra" hidden></div>
+</main>
+<dialog id="modal">
+  <form id="form">
+    <h2>Novo chamado</h2>
+    <label>Título<input name="titulo" required minlength="5" maxlength="100"></label>
+    <label>Solicitante<input name="solicitante" required minlength="3" maxlength="80"></label>
+    <label>Prioridade<select name="prioridade"><option value="Baixa">Baixa</option><option value="Media" selected>Média</option><option value="Alta">Alta</option><option value="Critica">Crítica</option></select></label>
+    <label>Descrição<textarea name="descricao" maxlength="1000" rows="4"></textarea></label>
+    <p id="erro" role="alert"></p>
+    <div class="acoes"><button type="button" id="cancelar">Cancelar</button><button class="novo">Criar chamado</button></div>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const prefs = { nome: 'Ana Souza', cargo: 'Suporte N2', tam: 8 };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('prefs'))); } catch { /* usa o padrão */ }
+const icones = {
+  Painel:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  Chamados:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 8v1m0 3v1m0 3v1"/>',
+  Equipamentos:'<path d="M3 4h18v12H3zM8 20h8m-4-4v4"/>',
+  'Usuários':'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0m1-15a3.500 3.500 0 0 1 0 6m2 3a6 6 0 0 1 3 6"/>',
+  'Relatórios':'<path d="M3 20h18M6 17v-6m6 6V5m6 12V9"/>',
+  'Configurações':'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
+};
+$('menu').innerHTML = Object.entries(icones).map(([n, p]) => {
+  const tela = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return `<a href="#${tela}" data-tela="${tela}"><svg viewBox="0 0 24 24">${p}</svg>${n}</a>`;
+}).join('');
+
+const status = { Aberto:'Aberto', EmAndamento:'Em andamento', Resolvido:'Resolvido', Fechado:'Fechado' };
+const prioridades = { Baixa:['Baixa','#9ca3af'], Media:['Média','#3b82f6'], Alta:['Alta','#f97316'], Critica:['Crítica','#dc2626'] };
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let pagina = 1, pedido = 0, espera;
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function resumo() {
+  let d = {};
+  try { d = await get('/api/chamados/resumo'); } catch { /* cards mostram "–" */ }
+  $('cards').innerHTML = [['Abertos','aberto','#2563eb'],['Em andamento','emAndamento','#d97706'],['Resolvidos','resolvido','#16a34a'],['Fechados','fechado','#6b7280']]
+    .map(([n, k, c]) => `<div class="card" style="--c:${c}"><span>${n}</span><strong>${d[k] ?? '–'}</strong></div>`).join('');
+}
+
+const aviso = t => `<tr><td colspan="6" class="cinza">${t}</td></tr>`;
+
+async function listar() {
+  const atual = ++pedido;
+  const q = new URLSearchParams({ pagina, tamanhoPagina: prefs.tam });
+  for (const id of ['busca', 'status', 'prioridade']) if ($(id).value.trim()) q.set(id, $(id).value.trim());
+  try {
+    const { itens, total } = await get('/api/chamados?' + q);
+    if (atual !== pedido) return; // ignora resposta antiga
+    $('linhas').innerHTML = itens.map(c => {
+      const [nome, cor] = prioridades[c.prioridade];
+      return `<tr><td class="cinza">#${c.id}</td><td class="titulo" title="${esc(c.titulo)}">${esc(c.titulo)}</td><td>${esc(c.solicitante)}</td>
+        <td><span class="pri ${c.prioridade}" style="--c:${cor}">${nome}</span></td>
+        <td><span class="pill ${c.status}">${status[c.status]}</span></td>
+        <td class="cinza">${new Date(c.dataCriacao).toLocaleDateString('pt-BR')}</td></tr>`;
+    }).join('') || aviso('Nenhum chamado encontrado. Ajuste ou limpe os filtros.');
+    paginar(total);
+  } catch {
+    if (atual !== pedido) return;
+    $('linhas').innerHTML = aviso('Não foi possível carregar os chamados. Verifique a API e recarregue a página.');
+    paginar(0);
+  }
+}
+
+function paginar(total) {
+  const n = Math.max(1, Math.ceil(total / prefs.tam));
+  const ini = total ? (pagina - 1) * prefs.tam + 1 : 0;
+  $('contagem').textContent = `Mostrando ${ini} a ${Math.min(pagina * prefs.tam, total)} de ${total} chamados`;
+  const primeira = Math.max(1, Math.min(pagina - 2, n - 4));
+  const btn = (rotulo, p, off) => `<button data-p="${p}" ${off ? 'disabled' : ''} class="${rotulo === pagina ? 'ativo' : ''}">${rotulo}</button>`;
+  $('paginas').innerHTML = btn('‹', pagina - 1, pagina === 1)
+    + Array.from({ length: Math.min(5, n) }, (_, i) => btn(primeira + i, primeira + i)).join('')
+    + btn('›', pagina + 1, pagina >= n);
+}
+
+const filtrar = () => { pagina = 1; listar(); };
+$('busca').oninput = () => { clearTimeout(espera); espera = setTimeout(filtrar, 300); };
+$('status').onchange = $('prioridade').onchange = filtrar;
+$('limpar').onclick = () => { $('busca').value = $('status').value = $('prioridade').value = ''; filtrar(); };
+$('paginas').onclick = e => { const p = e.target.dataset.p; if (p) { pagina = +p; listar(); } };
+$('abrir').onclick = () => { $('form').reset(); $('erro').textContent = ''; $('modal').showModal(); };
+$('cancelar').onclick = () => $('modal').close();
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const botao = e.submitter;
+  botao.disabled = true;
+  $('erro').textContent = '';
+  try {
+    const r = await fetch('/api/chamados', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData($('form'))))
+    });
+    if (!r.ok) {
+      const p = await r.json().catch(() => ({}));
+      throw new Error(p.errors ? Object.values(p.errors).flat().join(' ') : p.detail || 'Não foi possível criar o chamado.');
+    }
+    $('modal').close();
+    $('limpar').click(); // volta à página 1, onde o chamado novo aparece
+    resumo();
+  } catch (err) {
+    $('erro').textContent = err instanceof TypeError ? 'Sem conexão com a API.' : err.message;
+  } finally {
+    botao.disabled = false;
+  }
+};
+
+// Demais telas do menu
+const cabecalho = (titulo, sub) => `<header><div><h1>${titulo}</h1><p class="sub">${sub}</p></div></header>`;
+const tabela = (colunas, linhas) => `<div class="tabela"><table><thead><tr>${colunas.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+  <tbody>${linhas.map(l => `<tr>${l.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+async function todos() {
+  const lista = [];
+  for (let p = 1; ; p++) {
+    const r = await get(`/api/chamados?pagina=${p}&tamanhoPagina=100`);
+    lista.push(...r.itens);
+    if (!r.itens.length || lista.length >= r.total) return lista;
+  }
+}
+
+// Dados fixos: a API não tem cadastro de equipamentos
+const equipamentos = [
+  ['NTB-001', 'Notebook Dell Latitude', 'Rafael Teixeira', 'Resolvido', 'Em uso'],
+  ['NTB-002', 'Notebook Lenovo ThinkPad', 'Juliana Prado', 'Resolvido', 'Em uso'],
+  ['SRV-001', 'Servidor de arquivos', 'Marcos Andrade', 'EmAndamento', 'Em manutenção'],
+  ['MON-014', 'Monitor LG 24"', 'Diego Farias', 'Resolvido', 'Em uso'],
+  ['IMP-003', 'Impressora HP LaserJet', 'Financeiro', 'EmAndamento', 'Em manutenção'],
+  ['PRJ-002', 'Projetor Epson', 'Auditório', 'Fechado', 'Disponível']
+];
+
+const telas = {
+  painel: async () => {
+    const lista = await todos();
+    const pendentes = lista.filter(c => c.status === 'Aberto' || c.status === 'EmAndamento');
+    const pesos = Object.keys(prioridades); // da menor para a maior
+    const urgentes = [...pendentes]
+      .sort((a, b) => pesos.indexOf(b.prioridade) - pesos.indexOf(a.prioridade))
+      .slice(0, 5);
+    const card = (nome, valor, cor) => `<div class="card" style="--c:${cor}"><span>${nome}</span><strong>${valor}</strong></div>`;
+
+    return cabecalho('Painel', 'Visão geral do suporte.') + `<section class="cards">
+      ${card('Pendentes', pendentes.length, '#d97706')}
+      ${card('Críticos pendentes', pendentes.filter(c => c.prioridade === 'Critica').length, '#dc2626')}
+      ${card('Resolvidos', lista.filter(c => c.status === 'Resolvido').length, '#16a34a')}
+      ${card('Total de chamados', lista.length, '#2563eb')}</section>
+      <h2 style="font-size:15px;margin:20px 0 12px">Pendentes mais urgentes</h2>` +
+      tabela(['Nº', 'Título', 'Solicitante', 'Prioridade', 'Status'], urgentes.map(c => {
+        const [nome, cor] = prioridades[c.prioridade];
+        return [`#${c.id}`, esc(c.titulo), esc(c.solicitante),
+          `<span class="pri ${c.prioridade}" style="--c:${cor}">${nome}</span>`,
+          `<span class="pill ${c.status}">${status[c.status]}</span>`];
+      }));
+  },
+
+  equipamentos: () => cabecalho('Equipamentos', 'Inventário de TI (dados de exemplo).') +
+    tabela(['Patrimônio', 'Equipamento', 'Responsável', 'Situação'],
+      equipamentos.map(([id, nome, dono, classe, situacao]) => [id, nome, dono, `<span class="pill ${classe}">${situacao}</span>`])),
+
+  usuarios: async () => {
+    const porNome = Object.create(null);
+    for (const c of await todos()) (porNome[c.solicitante] ??= []).push(c);
+    return cabecalho('Usuários', 'Solicitantes que já abriram chamados.') +
+      tabela(['Nome', 'Chamados', 'Pendentes', 'Último chamado'],
+        Object.keys(porNome).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(nome => [
+          esc(nome),
+          porNome[nome].length,
+          porNome[nome].filter(c => c.status === 'Aberto' || c.status === 'EmAndamento').length,
+          new Date(porNome[nome][0].dataCriacao).toLocaleDateString('pt-BR')
+        ]));
+  },
+
+  relatorios: async () => {
+    const lista = await todos();
+    const painel = (titulo, campo, opcoes) => `<div class="painel"><h2>${titulo}</h2>${opcoes.map(([valor, nome, cor]) => {
+      const qtd = lista.filter(c => c[campo] === valor).length;
+      return `<div class="barra"><span>${nome}</span><i><b style="width:${qtd / (lista.length || 1) * 100}%;background:${cor}"></b></i><strong>${qtd}</strong></div>`;
+    }).join('')}</div>`;
+    const cores = { Aberto: '#2563eb', EmAndamento: '#d97706', Resolvido: '#16a34a', Fechado: '#6b7280' };
+    return cabecalho('Relatórios', `${lista.length} chamados no total.`) + `<div class="paineis">
+      ${painel('Por status', 'status', Object.entries(status).map(([v, n]) => [v, n, cores[v]]))}
+      ${painel('Por prioridade', 'prioridade', Object.entries(prioridades).map(([v, [n, cor]]) => [v, n, cor]))}</div>`;
+  },
+
+  configuracoes: () => cabecalho('Configurações', 'Preferências salvas neste navegador.') + `<form class="painel">
+    <label>Nome<input name="nome" required maxlength="80" value="${esc(prefs.nome)}"></label>
+    <label>Cargo<input name="cargo" maxlength="60" value="${esc(prefs.cargo)}"></label>
+    <label>Chamados por página<select name="tam">${[8, 10, 20].map(n => `<option ${n === prefs.tam ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <button class="novo">Salvar</button> <span id="salvo" role="status"></span></form>`
+};
+
+function aplicarPrefs() {
+  const partes = prefs.nome.trim().split(/\s+/);
+  $('iniciais').textContent = ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase();
+  $('nome').textContent = prefs.nome;
+  $('cargo').textContent = prefs.cargo;
+}
+
+$('tela-outra').onsubmit = e => {
+  e.preventDefault();
+  const dados = Object.fromEntries(new FormData(e.target));
+  Object.assign(prefs, dados, { tam: Number(dados.tam) });
+  pagina = 1;
+  aplicarPrefs();
+  try {
+    localStorage.setItem('prefs', JSON.stringify(prefs));
+    $('salvo').textContent = 'Salvo.';
+  } catch {
+    $('salvo').textContent = 'Aplicado, mas o navegador não permitiu salvar.';
+  }
+};
+
+async function mostrar() {
+  const hash = location.hash.slice(1);
+  const tela = Object.hasOwn(telas, hash) ? hash : 'chamados';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('ativo', a.dataset.tela === tela));
+  $('tela-chamados').hidden = tela !== 'chamados';
+  $('tela-outra').hidden = tela === 'chamados';
+  if (tela === 'chamados') { resumo(); return listar(); }
+
+  $('tela-outra').innerHTML = '<p class="sub">Carregando…</p>';
+  let html;
+  try { html = await telas[tela](); }
+  catch { html = '<p class="sub">Não foi possível carregar a tela. Verifique a API.</p>'; }
+  if (location.hash.slice(1) === hash) $('tela-outra').innerHTML = html;
+}
+
+window.onhashchange = mostrar;
+aplicarPrefs(); mostrar();
+</script>
+</body>
+</html>
