@@ -29,6 +29,4 @@ Testes unitários, Docker, ordenação por colunas, JWT e as demais telas. O bot
 ## O que eu melhoraria
 Testes com xUnit das regras, migrations, controle de concorrência e busca que ignore acentos (hoje "patricia" não encontra "Patrícia").
 
-## Uso de IA
-A primeira versão da API, da tela e deste README foi gerada com o Claude (Anthropic).
-[Descreva aqui o que você testou, revisou e alterou.]
+
