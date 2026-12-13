@@ -23,10 +23,5 @@ O banco SQLite (`chamados.db`) é criado na primeira execução com 24 chamados.
 - Datas gravadas em UTC e exibidas no fuso do navegador.
 - `EnsureCreated` em vez de migrations, por simplicidade.
 
-## O que ficou de fora
-Testes unitários, Docker, ordenação por colunas, JWT e as demais telas. O botão "Novo chamado" é apenas visual.
-
-## O que eu melhoraria
-Testes com xUnit das regras, migrations, controle de concorrência e busca que ignore acentos (hoje "patricia" não encontra "Patrícia").
 
 
