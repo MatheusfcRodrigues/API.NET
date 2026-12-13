@@ -32,9 +32,4 @@ O banco SQLite (`chamados.db`) é criado na primeira execução com 24 chamados.
 - JWT (desligado por padrão): defina `Auth__Habilitado=true` e `Auth__Senha`; o usuário é `admin`. A chave é gerada a cada inicialização.
 - Telas extras: Painel, Equipamentos (dados fixos), Usuários, Relatórios e Configurações.
 
-## O que eu melhoraria
-Usuários persistidos com senha em hash, testes de integração dos endpoints e cadastro de equipamentos.
 
-## Uso de IA
-A primeira versão da API, da tela e deste README foi gerada com o Claude (Anthropic).
-[Descreva aqui o que você testou, revisou e alterou.]
