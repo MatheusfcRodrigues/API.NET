@@ -18,12 +18,14 @@ public class ChamadoRequest
 
     [Required(ErrorMessage = "A prioridade é obrigatória.")]
     public Prioridade? Prioridade { get; init; }
+    public int? Versao { get; init; }
 }
 
 public class StatusRequest
 {
     [Required(ErrorMessage = "O status é obrigatório.")]
     public StatusChamado? Status { get; init; }
+    public int? Versao { get; init; }
 }
 
 public class FiltroChamados
@@ -31,15 +33,17 @@ public class FiltroChamados
     public StatusChamado? Status { get; init; }
     public Prioridade? Prioridade { get; init; }
     public string? Busca { get; init; }
+    public string? Ordenar { get; init; }
+    public bool Desc { get; init; } = true;
     [Range(1, 1_000_000)] public int Pagina { get; init; } = 1;
     [Range(1, 100)] public int TamanhoPagina { get; init; } = 10;
 }
 
 public record ChamadoResponse(int Id, string Titulo, string? Descricao, string Solicitante,
-    Prioridade Prioridade, StatusChamado Status, DateTime DataCriacao, DateTime DataAtualizacao)
+    Prioridade Prioridade, StatusChamado Status, DateTime DataCriacao, DateTime DataAtualizacao, int Versao)
 {
     public static ChamadoResponse De(Chamado c) => new(c.Id, c.Titulo, c.Descricao, c.Solicitante,
-        c.Prioridade, c.Status, c.DataCriacao, c.DataAtualizacao);
+        c.Prioridade, c.Status, c.DataCriacao, c.DataAtualizacao, c.Versao);
 }
 
 public record PaginaResponse(IReadOnlyList<ChamadoResponse> Itens, int Total, int Pagina, int TamanhoPagina);

@@ -13,4 +13,7 @@ public class Chamado
     public StatusChamado Status { get; set; } = StatusChamado.Aberto;
     public DateTime DataCriacao { get; set; }
     public DateTime DataAtualizacao { get; set; }
+    public string TituloBusca { get; set; } = "";
+    public string SolicitanteBusca { get; set; } = "";
+    public int Versao { get; set; }
 }

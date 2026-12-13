@@ -75,6 +75,7 @@ form.painel{max-width:420px}
 .barra{display:grid;grid-template-columns:110px 1fr 28px;gap:12px;align-items:center;height:32px}
 .barra i{height:8px;border-radius:4px;background:#eceef2;overflow:hidden}
 .barra b{display:block;height:100%}
+th{cursor:default}#tela-chamados th{cursor:pointer}th::after{content:attr(data-dir)}
 </style>
 </head>
 <body>
@@ -117,6 +118,33 @@ form.painel{max-width:420px}
     <div class="acoes"><button type="button" id="cancelar">Cancelar</button><button class="novo">Criar chamado</button></div>
   </form>
 </dialog>
+<dialog id="login"><form id="form-login">
+  <h2>Entrar</h2>
+  <label>Usuário<input name="usuario" required></label>
+  <label>Senha<input name="senha" type="password" required></label>
+  <p id="erro-login" role="alert"></p>
+  <div class="acoes"><button class="novo">Entrar</button></div>
+</form></dialog>
+<script>
+// Só entra em ação se a API responder 401 (JWT habilitado)
+const fetchOriginal = window.fetch;
+window.fetch = async (url, opcoes = {}) => {
+  const token = sessionStorage.getItem('token');
+  if (token) opcoes.headers = { ...opcoes.headers, Authorization: 'Bearer ' + token };
+  const r = await fetchOriginal(url, opcoes);
+  const login = document.getElementById('login');
+  if (r.status === 401 && !url.startsWith('/api/auth') && !login.open) login.showModal();
+  return r;
+};
+document.getElementById('form-login').onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+  if (!r.ok) return void (document.getElementById('erro-login').textContent = 'Usuário ou senha inválidos.');
+  sessionStorage.setItem('token', (await r.json()).token);
+  location.reload();
+};
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const prefs = { nome: 'Ana Souza', cargo: 'Suporte N2', tam: 8 };
@@ -137,6 +165,7 @@ $('menu').innerHTML = Object.entries(icones).map(([n, p]) => {
 const status = { Aberto:'Aberto', EmAndamento:'Em andamento', Resolvido:'Resolvido', Fechado:'Fechado' };
 const prioridades = { Baixa:['Baixa','#9ca3af'], Media:['Média','#3b82f6'], Alta:['Alta','#f97316'], Critica:['Crítica','#dc2626'] };
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let ordem = null, desc = true;
 let pagina = 1, pedido = 0, espera;
 
 async function get(url) {
@@ -157,6 +186,7 @@ const aviso = t => `<tr><td colspan="6" class="cinza">${t}</td></tr>`;
 async function listar() {
   const atual = ++pedido;
   const q = new URLSearchParams({ pagina, tamanhoPagina: prefs.tam });
+  if (ordem) { q.set('ordenar', ordem); q.set('desc', desc); }
   for (const id of ['busca', 'status', 'prioridade']) if ($(id).value.trim()) q.set(id, $(id).value.trim());
   try {
     const { itens, total } = await get('/api/chamados?' + q);
@@ -338,6 +368,16 @@ async function mostrar() {
   catch { html = '<p class="sub">Não foi possível carregar a tela. Verifique a API.</p>'; }
   if (location.hash.slice(1) === hash) $('tela-outra').innerHTML = html;
 }
+
+const colunas = ['id', 'titulo', 'solicitante', 'prioridade', 'status', 'dataCriacao'];
+const titulos = document.querySelectorAll('#tela-chamados th');
+titulos.forEach((th, i) => th.onclick = () => {
+  desc = ordem === colunas[i] && !desc;
+  ordem = colunas[i];
+  titulos.forEach(t => t.dataset.dir = '');
+  th.dataset.dir = desc ? ' ↓' : ' ↑';
+  filtrar();
+});
 
 window.onhashchange = mostrar;
 aplicarPrefs(); mostrar();

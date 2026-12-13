@@ -35,7 +35,7 @@ public class ChamadosController(IChamadoService service) : ControllerBase
 
     [HttpPatch("{id:int}/status")]
     public async Task<ActionResult<ChamadoResponse>> AlterarStatus(int id, StatusRequest dados, CancellationToken ct) =>
-        await service.AlterarStatusAsync(id, dados.Status!.Value, ct) is { } c ? c : NotFound();
+        await service.AlterarStatusAsync(id, dados.Status!.Value, dados.Versao, ct) is { } c ? c : NotFound();
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]

@@ -8,6 +8,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Chamado> Chamados => Set<Chamado>();
 
+    protected override void OnModelCreating(ModelBuilder b) =>
+        b.Entity<Chamado>().Property(c => c.Versao).IsConcurrencyToken();
+
+    public override Task<int> SaveChangesAsync(bool aceitar, CancellationToken ct = default)
+    {
+        foreach (var e in ChangeTracker.Entries<Chamado>()
+                     .Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            e.Entity.TituloBusca = Texto.Normalizar(e.Entity.Titulo);
+            e.Entity.SolicitanteBusca = Texto.Normalizar(e.Entity.Solicitante);
+            e.Entity.Versao++;
+        }
+        return base.SaveChangesAsync(aceitar, ct);
+    }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder b) =>
         b.Properties<DateTime>().HaveConversion<UtcConverter>();
 }

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Api.Data;
 using Api.DTOs;
 using Api.Errors;
@@ -13,7 +14,7 @@ public interface IChamadoService
     Task<ChamadoResponse?> ObterAsync(int id, CancellationToken ct);
     Task<ChamadoResponse> CriarAsync(ChamadoRequest dados, CancellationToken ct);
     Task<ChamadoResponse?> AtualizarAsync(int id, ChamadoRequest dados, CancellationToken ct);
-    Task<ChamadoResponse?> AlterarStatusAsync(int id, StatusChamado novo, CancellationToken ct);
+    Task<ChamadoResponse?> AlterarStatusAsync(int id, StatusChamado novo, int? versao, CancellationToken ct);
     Task<bool> ExcluirAsync(int id, CancellationToken ct);
 }
 
@@ -34,15 +35,25 @@ public class ChamadoService(AppDbContext db) : IChamadoService
         if (f.Prioridade is not null) query = query.Where(c => c.Prioridade == f.Prioridade);
         if (!string.IsNullOrWhiteSpace(f.Busca))
         {
-            var termo = f.Busca.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
-            var padrao = $"%{termo}%";
-            query = query.Where(c => EF.Functions.Like(c.Titulo, padrao, "\\")
-                                  || EF.Functions.Like(c.Solicitante, padrao, "\\"));
+            var termo = Texto.Normalizar(f.Busca.Trim());
+            query = query.Where(c => c.TituloBusca.Contains(termo) || c.SolicitanteBusca.Contains(termo));
         }
 
+        IOrderedQueryable<Chamado> Por<T>(Expression<Func<Chamado, T>> chave) =>
+            f.Desc ? query.OrderByDescending(chave) : query.OrderBy(chave);
+        var ordenada = f.Ordenar?.ToLowerInvariant() switch
+        {
+            "id" => Por(c => c.Id),
+            "titulo" => Por(c => c.TituloBusca),
+            "solicitante" => Por(c => c.SolicitanteBusca),
+            "prioridade" => Por(c => c.Prioridade),
+            "status" => Por(c => c.Status),
+            _ => Por(c => c.DataCriacao)
+        };
+
         var total = await query.CountAsync(ct);
-        var itens = await query
-            .OrderByDescending(c => c.DataCriacao).ThenByDescending(c => c.Id)
+        var itens = await ordenada
+            .ThenByDescending(c => c.Id)
             .Skip((f.Pagina - 1) * f.TamanhoPagina).Take(f.TamanhoPagina)
             .ToListAsync(ct);
 
@@ -81,6 +92,7 @@ public class ChamadoService(AppDbContext db) : IChamadoService
         var chamado = await db.Chamados.FindAsync([id], ct);
         if (chamado is null) return null;
         GarantirNaoFechado(chamado);
+        ConferirVersao(chamado, d.Versao);
         ValidarCritica(d);
 
         chamado.Titulo = d.Titulo;
@@ -90,11 +102,12 @@ public class ChamadoService(AppDbContext db) : IChamadoService
         return await SalvarAlteracaoAsync(chamado, ct);
     }
 
-    public async Task<ChamadoResponse?> AlterarStatusAsync(int id, StatusChamado novo, CancellationToken ct)
+    public async Task<ChamadoResponse?> AlterarStatusAsync(int id, StatusChamado novo, int? versao, CancellationToken ct)
     {
         var chamado = await db.Chamados.FindAsync([id], ct);
         if (chamado is null) return null;
         GarantirNaoFechado(chamado);
+        ConferirVersao(chamado, versao);
         if (!Transicoes[chamado.Status].Contains(novo))
             throw new RegraNegocioException($"Não é permitido mudar o status de {chamado.Status} para {novo}.");
 
@@ -125,6 +138,12 @@ public class ChamadoService(AppDbContext db) : IChamadoService
     {
         if (c.Status == StatusChamado.Fechado)
             throw new RegraNegocioException("Um chamado Fechado não pode ser alterado.");
+    }
+
+    private static void ConferirVersao(Chamado c, int? versao)
+    {
+        if (versao is not null && versao != c.Versao)
+            throw new RegraNegocioException("O chamado foi alterado por outra pessoa. Recarregue e tente de novo.");
     }
 
     private static void ValidarCritica(ChamadoRequest d)

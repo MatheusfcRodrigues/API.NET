@@ -14,6 +14,8 @@ public class RegraNegocioHandler(IProblemDetailsService problemas) : IExceptionH
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception ex, CancellationToken ct)
     {
+        if (ex is Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+            ex = new RegraNegocioException("O chamado foi alterado ao mesmo tempo. Tente de novo.");
         if (ex is not RegraNegocioException regra) return false;
 
         context.Response.StatusCode = regra.Status;
