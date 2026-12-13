@@ -21,7 +21,20 @@ O banco SQLite (`chamados.db`) é criado na primeira execução com 24 chamados.
   - 409: ação em conflito com o estado atual (chamado Fechado, transição inválida, exclusão de não Aberto).
   - 422: dados bem formados que violam regra de negócio (Crítica sem descrição de 20 caracteres).
 - Datas gravadas em UTC e exibidas no fuso do navegador.
-- `EnsureCreated` em vez de migrations, por simplicidade.
+- Migrations do EF Core em `api/Data/Migrations`.
 
+## Extras
+- Testes: `dotnet test tests/Api.Tests`
+- Docker: `docker compose up --build` e abra http://localhost:5173
+- Ordenação: clique no cabeçalho das colunas.
+- Busca sem diferenciar acentos.
+- Concorrência: envie `versao` no PUT ou PATCH; se estiver desatualizada, a API responde 409.
+- JWT (desligado por padrão): defina `Auth__Habilitado=true` e `Auth__Senha`; o usuário é `admin`. A chave é gerada a cada inicialização.
+- Telas extras: Painel, Equipamentos (dados fixos), Usuários, Relatórios e Configurações.
 
+## O que eu melhoraria
+Usuários persistidos com senha em hash, testes de integração dos endpoints e cadastro de equipamentos.
 
+## Uso de IA
+A primeira versão da API, da tela e deste README foi gerada com o Claude (Anthropic).
+[Descreva aqui o que você testou, revisou e alterou.]
